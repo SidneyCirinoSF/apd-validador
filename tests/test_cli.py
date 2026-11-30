@@ -502,5 +502,20 @@ class TestMenu(unittest.TestCase):
         self.assertIn("Até mais!", saida)
 
 
+
+class TestAutomatoInicial(unittest.TestCase):
+    """O menu abre com o autômato de tags XML, o foco da demonstração."""
+
+    def test_prefere_xml_tags_mesmo_fora_da_ordem_alfabetica(self):
+        lista = [Path("automatos/expressoes.json"), Path("automatos/xml_tags.json")]
+        self.assertEqual(cli.escolher_automato_inicial(lista), lista[1])
+
+    def test_sem_xml_tags_usa_o_primeiro(self):
+        lista = [Path("automatos/b.json"), Path("automatos/a.json")]
+        self.assertEqual(cli.escolher_automato_inicial(lista), lista[0])
+
+    def test_lista_vazia(self):
+        self.assertIsNone(cli.escolher_automato_inicial([]))
+
 if __name__ == "__main__":
     unittest.main()

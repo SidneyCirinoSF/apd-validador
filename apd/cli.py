@@ -934,14 +934,28 @@ _ACOES_DO_MENU = {
 }
 
 
+AUTOMATO_INICIAL = "xml_tags"
+"""Nome (sem .json) do autômato com que o menu abre quando não se passa ``-a``."""
+
+
+def escolher_automato_inicial(automatos: Sequence[Path]) -> Path | None:
+    """Autômato com que o menu começa: ``AUTOMATO_INICIAL`` se estiver na lista;
+    senão, o primeiro da lista (ou ``None`` se não houver nenhum)."""
+    for caminho in automatos:
+        if caminho.stem == AUTOMATO_INICIAL:
+            return caminho
+    return automatos[0] if automatos else None
+
+
 def menu_interativo(usar_cor: bool, modo: str = "completo", atraso: float = ATRASO_PADRAO,
                     caminho_inicial: Path | None = None) -> int:
-    """Menu em laço até "0) Sair". Começa com o primeiro autômato da lista (ou o
-    dado em ``-a``). ``Ctrl+C`` ou fim da entrada também saem, sem traceback."""
+    """Menu em laço até "0) Sair". Começa com o autômato dado em ``-a`` ou, sem ele,
+    com o de tags XML (``AUTOMATO_INICIAL``), o foco da demonstração. ``Ctrl+C`` ou fim
+    da entrada também saem, sem traceback."""
     sessao = Sessao(usar_cor, modo, atraso)
     try:
         automatos = listar_automatos()
-        inicial = caminho_inicial or (automatos[0] if automatos else None)
+        inicial = caminho_inicial or escolher_automato_inicial(automatos)
         if inicial is not None:
             _carregar_na_sessao(sessao, inicial, avisar=False)
         while True:
