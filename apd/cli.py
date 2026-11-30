@@ -17,24 +17,40 @@ Ligação com a teoria:
 * a pilha é escrita com o **topo à esquerda** (``P DIV Z0``), a mesma leitura da
   notação Xβ e da convenção ``pilha[0]`` = topo (ARQUITETURA.md §4).
 
-Este módulo começa pelas **funções puras de formatação**: recebem dados e devolvem
-``str``, sem ``print`` nem ``input``. São elas que ``tests/test_cli.py`` testa.
+O módulo tem duas partes:
+
+1. **funções puras de formatação**: recebem dados e devolvem ``str``, sem
+   ``print`` nem ``input``; são elas que ``tests/test_cli.py`` testa;
+2. **interação**: opções de linha de comando (``main``), menu interativo e os
+   modos de exibição (completo, passo a passo com Enter e animado).
+
+Códigos de saída de ``main``: 0 = aceita; 1 = rejeitada ou erro léxico;
+2 = erro de uso, arquivo inexistente ou definição de autômato inválida.
 """
 
 from __future__ import annotations
 
+import argparse
+import os
+import sys
+import time
 from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
 
 from apd.automato import APD
+from apd.carregador import carregar_apd, listar_automatos
 from apd.modelos import (
     MARCADOR_FIM,
     Acao,
+    DefinicaoInvalidaError,
     ErroLexico,
     Falha,
     Passo,
     Resultado,
     Token,
 )
+from apd.tokenizador import tokenizar
 
 # --------------------------------------------------------------------------- cores
 
@@ -481,3 +497,495 @@ def formatar_definicao(apd: APD) -> str:
     linhas += ["", f"Tabela δ ({len(transicoes)} transições):"]
     linhas += [f"{numero:>3}  {transicao}" for numero, transicao in enumerate(transicoes, 1)]
     return "\n".join(linhas)
+
+
+def formatar_menu(nome_automato: str | None, caminho: str | None, modo: str,
+                  usar_cor: bool = False) -> str:
+    """Tela do menu interativo: o título, o autômato e o modo atuais e as opções."""
+    largura = 50
+    titulo = ["Validador de estruturas aninhadas com APD", "M = (Q, Σ, Γ, δ, q0, Z0, F)"]
+    caixa = [f"╔{'═' * largura}╗",
+             *[f"║   {linha.ljust(largura - 3)}║" for linha in titulo],
+             f"╚{'═' * largura}╝"]
+    atual = f"{nome_automato}   [{caminho}]" if nome_automato else "(nenhum carregado)"
+    return "\n".join([
+        *[colorir(linha, "ciano", usar_cor) for linha in caixa],
+        f"Autômato atual: {atual}",
+        f"Modo de exibição: {modo}",
+        "",
+        *[f"  {numero}) {texto}" for numero, texto in OPCOES_DO_MENU],
+    ])
+
+
+# =========================================================================== interação
+
+MODOS = ("completo", "passo a passo", "animado")
+"""Modos de exibição da computação (opção 6 do menu, ``--passo`` e ``--atraso``)."""
+
+ATRASO_PADRAO = 0.4
+"""Segundos entre dois passos no modo animado, se ``--atraso`` não for dado."""
+
+OPCOES_DO_MENU = (
+    ("1", "Escolher autômato"),
+    ("2", "Digitar uma cadeia"),
+    ("3", "Carregar arquivo"),
+    ("4", "Ver definição formal"),
+    ("5", "Abrir interface gráfica"),
+    ("6", "Alternar modo de exibição (completo / passo a passo / animado)"),
+    ("0", "Sair"),
+)
+
+_RAIZ_PROJETO = Path(__file__).resolve().parent.parent
+
+
+def preparar_terminal() -> None:
+    """Liga as sequências ANSI no console do Windows e força UTF-8 (δ, ε, Σ, setas)."""
+    if os.name == "nt":
+        os.system("")                     # ativa o processamento de cores ANSI
+    for fluxo in (sys.stdout, sys.stderr, sys.stdin):
+        try:
+            fluxo.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
+
+
+def cores_ativas(sem_cor: bool) -> bool:
+    """Usa cores só num terminal de verdade e sem ``--sem-cor`` (saída redirecionada
+    para arquivo fica sem nenhuma sequência ``\\033[``)."""
+    return not sem_cor and sys.stdout.isatty()
+
+
+def _avisar(mensagem: str) -> None:
+    """Mensagem de erro amigável (sem traceback), na saída de erro."""
+    print(mensagem, file=sys.stderr)
+
+
+# --------------------------------------------------------------------------- argparse
+
+
+class _FormatadorDeAjuda(argparse.RawDescriptionHelpFormatter):
+    """Formatador do ``--help`` com o rótulo "uso:" em português."""
+
+    def add_usage(self, usage, actions, groups, prefix=None):
+        super().add_usage(usage, actions, groups, "uso: " if prefix is None else prefix)
+
+
+class _ParserEmPortugues(argparse.ArgumentParser):
+    """``ArgumentParser`` cujos erros de uso saem em português (código 2)."""
+
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        self.exit(2, f"{self.prog}: erro: {message}\n")
+
+
+def _segundos(valor: str) -> float:
+    """Tipo do ``--atraso``: um número de segundos maior ou igual a zero."""
+    try:
+        segundos = float(valor)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"'{valor}' não é um número de segundos") from None
+    if segundos < 0:
+        raise argparse.ArgumentTypeError("o atraso não pode ser negativo")
+    return segundos
+
+
+def criar_parser() -> argparse.ArgumentParser:
+    """Opções de linha de comando de docs/ARQUITETURA.md §10."""
+    parser = _ParserEmPortugues(
+        prog="python -m apd",
+        description="Valida estruturas aninhadas (tags XML/HTML e expressões) com um\n"
+                    "Autômato com Pilha Determinístico. Sem opções, abre o menu.",
+        epilog="exemplos:\n"
+               '  python -m apd -a xml_tags -e "<div><p>oi</p></div>"\n'
+               "  python -m apd -a expressoes -f exemplos/expressoes/valida_01.txt --passo\n"
+               "  python -m apd -a expressoes --definicao\n\n"
+               "códigos de saída: 0 aceita; 1 rejeitada ou erro léxico; "
+               "2 erro de uso, arquivo ou autômato inválido",
+        formatter_class=_FormatadorDeAjuda,
+        add_help=False,
+    )
+    opcoes = parser.add_argument_group("opções")
+    opcoes.add_argument("-a", "--automato", metavar="CAMINHO",
+                        help="JSON do autômato ou só o nome (xml_tags, expressoes)")
+    opcoes.add_argument("-e", "--entrada", metavar="TEXTO", help="texto a validar")
+    opcoes.add_argument("-f", "--arquivo", metavar="CAMINHO",
+                        help="lê o texto a validar de um arquivo (UTF-8)")
+    opcoes.add_argument("--passo", action="store_true",
+                        help="pausa a cada passo (Enter avança, q para)")
+    opcoes.add_argument("--atraso", type=_segundos, metavar="SEGUNDOS",
+                        help="animação: mostra um passo a cada SEGUNDOS")
+    opcoes.add_argument("--definicao", action="store_true",
+                        help="mostra M = (Q, Σ, Γ, δ, q0, Z0, F) e a tabela δ")
+    opcoes.add_argument("--sem-cor", action="store_true", help="desliga as cores ANSI")
+    opcoes.add_argument("--gui", action="store_true", help="abre a interface gráfica")
+    opcoes.add_argument("-h", "--help", action="help", help="mostra esta ajuda e sai")
+    return parser
+
+
+def _conferir_combinacoes(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
+    """Erros de uso que o argparse sozinho não pega (saem com código 2)."""
+    if args.entrada is not None and args.arquivo is not None:
+        parser.error("use -e/--entrada ou -f/--arquivo, não os dois")
+    if (args.entrada is not None or args.arquivo is not None) and args.automato is None:
+        parser.error("-e/--entrada e -f/--arquivo precisam de -a/--automato "
+                     "(ex.: -a xml_tags)")
+
+
+def _modo_inicial(args: argparse.Namespace) -> str:
+    """``--passo`` vence ``--atraso``; sem nenhum dos dois, a tabela completa."""
+    if args.passo:
+        return "passo a passo"
+    if args.atraso is not None:
+        return "animado"
+    return "completo"
+
+
+# --------------------------------------------------------------------------- arquivos
+
+
+def resolver_automato(valor: str) -> Path:
+    """Aceita o caminho do JSON ou só o nome (``xml_tags``, ``expressoes``),
+    procurado em ``listar_automatos()``."""
+    caminho = Path(valor)
+    if caminho.is_file():
+        return caminho
+    for candidato in listar_automatos():
+        if valor in (candidato.stem, candidato.name):
+            return candidato
+    return caminho  # carregar_apd explica que o arquivo não existe
+
+
+def ler_arquivo(caminho: str | Path) -> str:
+    """Lê o texto a validar em UTF-8 (aceita BOM); levanta ``ValueError`` com uma
+    mensagem amigável se o arquivo não existir ou não puder ser lido."""
+    try:
+        return Path(caminho).read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        raise ValueError(f"Arquivo '{caminho}' não encontrado.") from None
+    except UnicodeDecodeError:
+        raise ValueError(f"Arquivo '{caminho}' não está codificado em UTF-8.") from None
+    except OSError as erro:
+        raise ValueError(f"Arquivo '{caminho}' não pôde ser lido "
+                         f"({erro.strerror or erro}).") from None
+
+
+def _caminho_para_exibir(caminho: Path) -> str:
+    """Caminho relativo à pasta atual, quando possível (``automatos/xml_tags.json``)."""
+    try:
+        return caminho.resolve().relative_to(Path.cwd()).as_posix()
+    except ValueError:
+        return caminho.as_posix()
+
+
+def _nomes_disponiveis() -> str:
+    """Nomes curtos aceitos em ``-a``, para a dica de erro."""
+    return ", ".join(caminho.stem for caminho in listar_automatos()) or "nenhum"
+
+
+# --------------------------------------------------------------------------- execução
+
+
+def validar_texto(apd: APD, texto: str, modo: str = "completo",
+                  atraso: float = ATRASO_PADRAO, usar_cor: bool = False) -> int:
+    """tokenizar → ``APD.executar`` → exibe o ``Resultado``. Devolve 0 se aceita,
+    1 se rejeitada ou com erro léxico.
+
+    A CLI só reexibe ``resultado.passos``: quem aplica δ é o núcleo.
+    """
+    try:
+        fita = tokenizar(texto, apd.tokenizador)
+    except ErroLexico as erro:
+        print(formatar_erro_lexico(erro, texto, usar_cor))
+        return 1
+
+    resultado = apd.executar(fita)
+    print(formatar_cabecalho_execucao(apd.nome, fita, usar_cor))
+    print()
+    if modo == "completo":
+        print(formatar_tabela_passos(resultado, usar_cor))
+    else:
+        exibir_passo_a_passo(resultado, modo, atraso, usar_cor)
+    print()
+    print(formatar_resultado(resultado, texto, usar_cor))
+    return 0 if resultado.aceita else 1
+
+
+def exibir_passo_a_passo(resultado: Resultado, modo: str, atraso: float,
+                         usar_cor: bool) -> None:
+    """Mostra um movimento ⊢ por vez: espera o Enter (``passo a passo``) ou
+    ``atraso`` segundos (``animado``). Na rejeição, o último bloco é o travamento."""
+    total = len(resultado.passos)
+    blocos = [formatar_passo_detalhado(passo, resultado.entrada, total, usar_cor)
+              for passo in resultado.passos]
+    if resultado.falha is not None:
+        blocos.append(formatar_travamento(resultado, usar_cor))
+
+    for indice, bloco in enumerate(blocos):
+        if indice > 0:
+            print()
+        print(bloco)
+        if indice == len(blocos) - 1:
+            break
+        if modo == "animado":
+            time.sleep(atraso)
+        elif not _esperar_enter():
+            print("(exibição interrompida: indo direto ao resultado)")
+            break
+
+
+def _esperar_enter() -> bool:
+    """Pausa do ``--passo``: Enter continua; ``q`` (ou fim da entrada) para."""
+    try:
+        resposta = input("[Enter] próximo passo   [q] parar ")
+    except EOFError:
+        return False
+    return resposta.strip().lower() != "q"
+
+
+def abrir_gui() -> int:
+    """Abre a interface gráfica (issue #8).
+
+    ``apd.gui`` só é importado aqui dentro: assim a CLI funciona mesmo sem a GUI
+    (ou sem tkinter) instalada.
+    """
+    try:
+        from apd.gui import main as main_gui
+    except ImportError as erro:
+        if getattr(erro, "name", None) == "apd.gui":
+            _avisar("A interface gráfica ainda não está disponível (issue #8).")
+        else:
+            _avisar(f"Não foi possível abrir a interface gráfica ({erro}).")
+        return 2
+    codigo = main_gui()
+    return codigo if isinstance(codigo, int) else 0
+
+
+def _executar_linha_de_comando(args: argparse.Namespace, modo: str, atraso: float,
+                               usar_cor: bool) -> int:
+    """Modo não interativo: ``-a`` com ``-e``, ``-f`` e/ou ``--definicao``."""
+    try:
+        caminho = resolver_automato(args.automato)
+        apd = carregar_apd(caminho)
+    except DefinicaoInvalidaError as erro:
+        _avisar(f"Não foi possível carregar o autômato: {erro}")
+        _avisar(f"Autômatos disponíveis: {_nomes_disponiveis()} "
+                f"(ou o caminho de um arquivo .json).")
+        return 2
+
+    if args.definicao:
+        print(formatar_definicao(apd))
+    if args.entrada is None and args.arquivo is None:
+        if args.definicao:
+            return 0
+        return menu_interativo(usar_cor, modo, atraso, caminho)
+
+    if args.arquivo is not None:
+        try:
+            texto = ler_arquivo(args.arquivo)
+        except ValueError as erro:
+            _avisar(str(erro))
+            return 2
+    else:
+        texto = args.entrada
+    if args.definicao:
+        print()
+    return validar_texto(apd, texto, modo, atraso, usar_cor)
+
+
+# --------------------------------------------------------------------------- menu
+
+
+@dataclass
+class Sessao:
+    """O que o menu lembra entre uma opção e outra."""
+
+    usar_cor: bool
+    modo: str = "completo"
+    atraso: float = ATRASO_PADRAO
+    caminho: Path | None = None
+    apd: APD | None = None
+
+
+def _carregar_na_sessao(sessao: Sessao, caminho: Path, avisar: bool = True) -> None:
+    """Carrega o APD do JSON; se a definição for inválida, mantém o anterior."""
+    try:
+        sessao.apd = carregar_apd(caminho)
+    except DefinicaoInvalidaError as erro:
+        print(f"Não foi possível carregar o autômato: {erro}")
+        return
+    sessao.caminho = caminho
+    if avisar:
+        print(f"Autômato carregado: {sessao.apd.nome}")
+
+
+def _pausar() -> None:
+    """Espera o Enter antes de redesenhar o menu."""
+    input("\nPressione Enter para voltar ao menu ")
+
+
+def _exige_automato(sessao: Sessao) -> bool:
+    """As opções 2, 3 e 4 precisam de um autômato carregado."""
+    if sessao.apd is None:
+        print("Nenhum autômato carregado. Use a opção 1.")
+        return False
+    return True
+
+
+def _opcao_escolher_automato(sessao: Sessao) -> None:
+    """Opção 1: lista ``automatos/*.json`` pelo nome e troca o autômato atual."""
+    caminhos = listar_automatos()
+    if not caminhos:
+        print("Nenhum autômato encontrado na pasta automatos/.")
+        return
+    for numero, caminho in enumerate(caminhos, 1):
+        try:
+            nome = carregar_apd(caminho).nome
+        except DefinicaoInvalidaError:
+            nome = f"{caminho.stem} (definição inválida)"
+        print(f"  {numero}) {nome}   [{_caminho_para_exibir(caminho)}]")
+    escolha = input("Número do autômato (Enter mantém o atual): ").strip()
+    if not escolha:
+        return
+    if escolha.isdigit() and 1 <= int(escolha) <= len(caminhos):
+        _carregar_na_sessao(sessao, caminhos[int(escolha) - 1])
+    else:
+        print(f"Número inválido: '{escolha}'.")
+
+
+def _opcao_digitar_cadeia(sessao: Sessao) -> None:
+    """Opção 2: valida uma cadeia de uma linha (Enter sozinho = entrada vazia)."""
+    if not _exige_automato(sessao):
+        return
+    texto = input("Cadeia: ")
+    print()
+    validar_texto(sessao.apd, texto, sessao.modo, sessao.atraso, sessao.usar_cor)
+    _pausar()
+
+
+def _pasta_de_exemplos(sessao: Sessao) -> Path:
+    """``exemplos/xml`` ou ``exemplos/expressoes``, conforme o tokenizador do APD."""
+    nome = "xml" if sessao.apd.tokenizador == "xml" else "expressoes"
+    for base in (Path("exemplos"), _RAIZ_PROJETO / "exemplos"):
+        if (base / nome).is_dir():
+            return base / nome
+    return Path("exemplos") / nome
+
+
+def _opcao_carregar_arquivo(sessao: Sessao) -> None:
+    """Opção 3: valida um arquivo (bom para XML de várias linhas).
+
+    Lista os exemplos do autômato atual; aceita o número da lista ou um caminho.
+    """
+    if not _exige_automato(sessao):
+        return
+    exemplos = sorted(arquivo for arquivo in _pasta_de_exemplos(sessao).glob("*")
+                      if arquivo.is_file())
+    for numero, arquivo in enumerate(exemplos, 1):
+        print(f"  {numero}) {_caminho_para_exibir(arquivo)}")
+    sugestao = _caminho_para_exibir(exemplos[0]) if exemplos else "exemplos/xml/valido_01.xml"
+    escolha = input(f"Arquivo (número da lista ou caminho, ex.: {sugestao}): ").strip()
+    if not escolha:
+        return
+    if escolha.isdigit() and 1 <= int(escolha) <= len(exemplos):
+        escolha = exemplos[int(escolha) - 1]
+    try:
+        texto = ler_arquivo(escolha)
+    except ValueError as erro:
+        print(erro)
+        return
+    print(f"\nArquivo: {_caminho_para_exibir(Path(escolha))}")
+    validar_texto(sessao.apd, texto, sessao.modo, sessao.atraso, sessao.usar_cor)
+    _pausar()
+
+
+def _opcao_ver_definicao(sessao: Sessao) -> None:
+    """Opção 4: a 7-tupla e a tabela δ do autômato atual."""
+    if not _exige_automato(sessao):
+        return
+    print(formatar_definicao(sessao.apd))
+    _pausar()
+
+
+def _opcao_abrir_gui(sessao: Sessao) -> None:
+    """Opção 5: abre a GUI; se ela não existir, avisa e volta ao menu."""
+    abrir_gui()
+
+
+def _opcao_alternar_modo(sessao: Sessao) -> None:
+    """Opção 6: completo → passo a passo → animado → completo."""
+    sessao.modo = MODOS[(MODOS.index(sessao.modo) + 1) % len(MODOS)]
+    print(f"Modo de exibição: {_descrever_modo(sessao)}")
+
+
+def _descrever_modo(sessao: Sessao) -> str:
+    """Nome do modo atual; no animado, com o atraso entre os passos."""
+    if sessao.modo == "animado":
+        return f"animado ({sessao.atraso:g} s por passo)"
+    return sessao.modo
+
+
+_ACOES_DO_MENU = {
+    "1": _opcao_escolher_automato,
+    "2": _opcao_digitar_cadeia,
+    "3": _opcao_carregar_arquivo,
+    "4": _opcao_ver_definicao,
+    "5": _opcao_abrir_gui,
+    "6": _opcao_alternar_modo,
+}
+
+
+def menu_interativo(usar_cor: bool, modo: str = "completo", atraso: float = ATRASO_PADRAO,
+                    caminho_inicial: Path | None = None) -> int:
+    """Menu em laço até "0) Sair". Começa com o primeiro autômato da lista (ou o
+    dado em ``-a``). ``Ctrl+C`` ou fim da entrada também saem, sem traceback."""
+    sessao = Sessao(usar_cor, modo, atraso)
+    try:
+        automatos = listar_automatos()
+        inicial = caminho_inicial or (automatos[0] if automatos else None)
+        if inicial is not None:
+            _carregar_na_sessao(sessao, inicial, avisar=False)
+        while True:
+            nome = sessao.apd.nome if sessao.apd else None
+            caminho = _caminho_para_exibir(sessao.caminho) if sessao.caminho else None
+            print()
+            print(formatar_menu(nome, caminho, _descrever_modo(sessao), usar_cor))
+            opcao = input("\nOpção: ").strip()
+            if opcao == "0":
+                break
+            acao = _ACOES_DO_MENU.get(opcao)
+            if acao is None:
+                print(f"Opção inválida: '{opcao}'. Escolha um número de 0 a 6.")
+                continue
+            acao(sessao)
+    except (KeyboardInterrupt, EOFError):
+        print()
+    print("Até mais!")
+    return 0
+
+
+# --------------------------------------------------------------------------- main
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Ponto de entrada de ``python -m apd``; devolve o código de saída.
+
+    Sem ``-a``/``-e``/``-f``/``--gui``, abre o menu interativo. Códigos: 0 aceita;
+    1 rejeitada ou erro léxico; 2 erro de uso, arquivo inexistente ou
+    ``DefinicaoInvalidaError``.
+    """
+    preparar_terminal()
+    parser = criar_parser()
+    args = parser.parse_args(argv)
+    _conferir_combinacoes(parser, args)
+    usar_cor = cores_ativas(args.sem_cor)
+    modo = _modo_inicial(args)
+    atraso = ATRASO_PADRAO if args.atraso is None else args.atraso
+    try:
+        if args.gui:
+            return abrir_gui()
+        if args.automato is None:
+            return menu_interativo(usar_cor, modo, atraso)
+        return _executar_linha_de_comando(args, modo, atraso, usar_cor)
+    except KeyboardInterrupt:
+        print("\nInterrompido.")
+        return 130
