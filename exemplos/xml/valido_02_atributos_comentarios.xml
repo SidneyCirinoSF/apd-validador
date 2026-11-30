@@ -1,0 +1,9 @@
+<!-- Documento de teste com atributos, comentarios e caixa mista -->
+<HTML lang="pt-BR">
+  <BODY class="tema-escuro" id='principal'>
+    <DIV data-secao="1">
+      <!-- Paragrafo em maiusculas -->
+      <P align="center">Texto dentro de tag maiuscula com atributos.</P>
+    </DIV>
+  </BODY>
+</HTML>
