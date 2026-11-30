@@ -16,6 +16,7 @@ regra específica de XML: o núcleo conhece só a 7-tupla.
 
 from __future__ import annotations
 
+from apd.diagnostico import diagnosticar
 from apd.modelos import (
     EPSILON,
     Acao,
@@ -28,19 +29,6 @@ from apd.modelos import (
     Token,
     Transicao,
 )
-
-try:
-    from apd.diagnostico import diagnosticar
-except ModuleNotFoundError as erro:
-    if erro.name != "apd.diagnostico":
-        raise  # o módulo existe mas tem outro problema: não esconda o erro
-
-    # PROVISÓRIO até a issue #5: remover logo depois do merge do #5 (ver #11).
-    def diagnosticar(apd: APD, configuracao: Configuracao, token: Token | None) -> Falha:
-        """Diagnóstico mínimo usado só enquanto apd/diagnostico.py não existe."""
-        tipo = TipoFalha.ESTADO_NAO_FINAL if token is None else TipoFalha.SEM_TRANSICAO
-        return Falha(tipo, f"[diagnóstico provisório] {tipo.value}", configuracao, token)
-
 
 __all__ = ["APD"]
 
