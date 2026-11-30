@@ -1,0 +1,7 @@
+<html>
+  <body>
+    <div>
+      <p>Paragrafo fechado, mas faltam fechamentos externos.</p>
+      <ul>
+        <li>Item unico</li>
+      </ul>
