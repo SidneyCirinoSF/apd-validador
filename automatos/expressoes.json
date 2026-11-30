@@ -1,0 +1,224 @@
+{
+  "nome": "Expressões balanceadas",
+  "descricao": "Valida ( ), [ ] e { } balanceados e aninhados.",
+  "tokenizador": "expressao",
+  "estados": [
+    "q0",
+    "qf"
+  ],
+  "alfabeto_entrada": [
+    "(",
+    "[",
+    "{",
+    ")",
+    "]",
+    "}",
+    "x",
+    "$"
+  ],
+  "alfabeto_pilha": [
+    "Z0",
+    "PAR",
+    "COL",
+    "CHA"
+  ],
+  "estado_inicial": "q0",
+  "simbolo_inicial_pilha": "Z0",
+  "estados_finais": [
+    "qf"
+  ],
+  "rotulos_pilha": {
+    "Z0": "fundo da pilha",
+    "PAR": "(",
+    "COL": "[",
+    "CHA": "{"
+  },
+  "transicoes": [
+    {
+      "origem": "q0",
+      "le": "(",
+      "topo": "Z0",
+      "destino": "q0",
+      "empilha": [
+        "PAR",
+        "Z0"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "(",
+      "topo": "PAR",
+      "destino": "q0",
+      "empilha": [
+        "PAR",
+        "PAR"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "(",
+      "topo": "COL",
+      "destino": "q0",
+      "empilha": [
+        "PAR",
+        "COL"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "(",
+      "topo": "CHA",
+      "destino": "q0",
+      "empilha": [
+        "PAR",
+        "CHA"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "[",
+      "topo": "Z0",
+      "destino": "q0",
+      "empilha": [
+        "COL",
+        "Z0"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "[",
+      "topo": "PAR",
+      "destino": "q0",
+      "empilha": [
+        "COL",
+        "PAR"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "[",
+      "topo": "COL",
+      "destino": "q0",
+      "empilha": [
+        "COL",
+        "COL"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "[",
+      "topo": "CHA",
+      "destino": "q0",
+      "empilha": [
+        "COL",
+        "CHA"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "{",
+      "topo": "Z0",
+      "destino": "q0",
+      "empilha": [
+        "CHA",
+        "Z0"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "{",
+      "topo": "PAR",
+      "destino": "q0",
+      "empilha": [
+        "CHA",
+        "PAR"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "{",
+      "topo": "COL",
+      "destino": "q0",
+      "empilha": [
+        "CHA",
+        "COL"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "{",
+      "topo": "CHA",
+      "destino": "q0",
+      "empilha": [
+        "CHA",
+        "CHA"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": ")",
+      "topo": "PAR",
+      "destino": "q0",
+      "empilha": []
+    },
+    {
+      "origem": "q0",
+      "le": "]",
+      "topo": "COL",
+      "destino": "q0",
+      "empilha": []
+    },
+    {
+      "origem": "q0",
+      "le": "}",
+      "topo": "CHA",
+      "destino": "q0",
+      "empilha": []
+    },
+    {
+      "origem": "q0",
+      "le": "x",
+      "topo": "Z0",
+      "destino": "q0",
+      "empilha": [
+        "Z0"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "x",
+      "topo": "PAR",
+      "destino": "q0",
+      "empilha": [
+        "PAR"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "x",
+      "topo": "COL",
+      "destino": "q0",
+      "empilha": [
+        "COL"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "x",
+      "topo": "CHA",
+      "destino": "q0",
+      "empilha": [
+        "CHA"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "$",
+      "topo": "Z0",
+      "destino": "qf",
+      "empilha": [
+        "Z0"
+      ]
+    }
+  ]
+}

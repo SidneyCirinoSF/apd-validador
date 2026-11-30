@@ -1,0 +1,584 @@
+{
+  "nome": "Tags XML/HTML (subconjunto)",
+  "descricao": "Valida o aninhamento de html, body, div, p, ul e li.",
+  "tokenizador": "xml",
+  "estados": [
+    "q0",
+    "qf"
+  ],
+  "alfabeto_entrada": [
+    "<html>",
+    "<body>",
+    "<div>",
+    "<p>",
+    "<ul>",
+    "<li>",
+    "</html>",
+    "</body>",
+    "</div>",
+    "</p>",
+    "</ul>",
+    "</li>",
+    "#texto",
+    "$"
+  ],
+  "alfabeto_pilha": [
+    "Z0",
+    "HTML",
+    "BODY",
+    "DIV",
+    "P",
+    "UL",
+    "LI"
+  ],
+  "estado_inicial": "q0",
+  "simbolo_inicial_pilha": "Z0",
+  "estados_finais": [
+    "qf"
+  ],
+  "rotulos_pilha": {
+    "Z0": "fundo da pilha",
+    "HTML": "<html>",
+    "BODY": "<body>",
+    "DIV": "<div>",
+    "P": "<p>",
+    "UL": "<ul>",
+    "LI": "<li>"
+  },
+  "transicoes": [
+    {
+      "origem": "q0",
+      "le": "<html>",
+      "topo": "Z0",
+      "destino": "q0",
+      "empilha": [
+        "HTML",
+        "Z0"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<html>",
+      "topo": "HTML",
+      "destino": "q0",
+      "empilha": [
+        "HTML",
+        "HTML"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<html>",
+      "topo": "BODY",
+      "destino": "q0",
+      "empilha": [
+        "HTML",
+        "BODY"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<html>",
+      "topo": "DIV",
+      "destino": "q0",
+      "empilha": [
+        "HTML",
+        "DIV"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<html>",
+      "topo": "P",
+      "destino": "q0",
+      "empilha": [
+        "HTML",
+        "P"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<html>",
+      "topo": "UL",
+      "destino": "q0",
+      "empilha": [
+        "HTML",
+        "UL"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<html>",
+      "topo": "LI",
+      "destino": "q0",
+      "empilha": [
+        "HTML",
+        "LI"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<body>",
+      "topo": "Z0",
+      "destino": "q0",
+      "empilha": [
+        "BODY",
+        "Z0"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<body>",
+      "topo": "HTML",
+      "destino": "q0",
+      "empilha": [
+        "BODY",
+        "HTML"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<body>",
+      "topo": "BODY",
+      "destino": "q0",
+      "empilha": [
+        "BODY",
+        "BODY"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<body>",
+      "topo": "DIV",
+      "destino": "q0",
+      "empilha": [
+        "BODY",
+        "DIV"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<body>",
+      "topo": "P",
+      "destino": "q0",
+      "empilha": [
+        "BODY",
+        "P"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<body>",
+      "topo": "UL",
+      "destino": "q0",
+      "empilha": [
+        "BODY",
+        "UL"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<body>",
+      "topo": "LI",
+      "destino": "q0",
+      "empilha": [
+        "BODY",
+        "LI"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<div>",
+      "topo": "Z0",
+      "destino": "q0",
+      "empilha": [
+        "DIV",
+        "Z0"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<div>",
+      "topo": "HTML",
+      "destino": "q0",
+      "empilha": [
+        "DIV",
+        "HTML"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<div>",
+      "topo": "BODY",
+      "destino": "q0",
+      "empilha": [
+        "DIV",
+        "BODY"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<div>",
+      "topo": "DIV",
+      "destino": "q0",
+      "empilha": [
+        "DIV",
+        "DIV"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<div>",
+      "topo": "P",
+      "destino": "q0",
+      "empilha": [
+        "DIV",
+        "P"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<div>",
+      "topo": "UL",
+      "destino": "q0",
+      "empilha": [
+        "DIV",
+        "UL"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<div>",
+      "topo": "LI",
+      "destino": "q0",
+      "empilha": [
+        "DIV",
+        "LI"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<p>",
+      "topo": "Z0",
+      "destino": "q0",
+      "empilha": [
+        "P",
+        "Z0"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<p>",
+      "topo": "HTML",
+      "destino": "q0",
+      "empilha": [
+        "P",
+        "HTML"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<p>",
+      "topo": "BODY",
+      "destino": "q0",
+      "empilha": [
+        "P",
+        "BODY"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<p>",
+      "topo": "DIV",
+      "destino": "q0",
+      "empilha": [
+        "P",
+        "DIV"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<p>",
+      "topo": "P",
+      "destino": "q0",
+      "empilha": [
+        "P",
+        "P"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<p>",
+      "topo": "UL",
+      "destino": "q0",
+      "empilha": [
+        "P",
+        "UL"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<p>",
+      "topo": "LI",
+      "destino": "q0",
+      "empilha": [
+        "P",
+        "LI"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<ul>",
+      "topo": "Z0",
+      "destino": "q0",
+      "empilha": [
+        "UL",
+        "Z0"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<ul>",
+      "topo": "HTML",
+      "destino": "q0",
+      "empilha": [
+        "UL",
+        "HTML"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<ul>",
+      "topo": "BODY",
+      "destino": "q0",
+      "empilha": [
+        "UL",
+        "BODY"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<ul>",
+      "topo": "DIV",
+      "destino": "q0",
+      "empilha": [
+        "UL",
+        "DIV"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<ul>",
+      "topo": "P",
+      "destino": "q0",
+      "empilha": [
+        "UL",
+        "P"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<ul>",
+      "topo": "UL",
+      "destino": "q0",
+      "empilha": [
+        "UL",
+        "UL"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<ul>",
+      "topo": "LI",
+      "destino": "q0",
+      "empilha": [
+        "UL",
+        "LI"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<li>",
+      "topo": "Z0",
+      "destino": "q0",
+      "empilha": [
+        "LI",
+        "Z0"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<li>",
+      "topo": "HTML",
+      "destino": "q0",
+      "empilha": [
+        "LI",
+        "HTML"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<li>",
+      "topo": "BODY",
+      "destino": "q0",
+      "empilha": [
+        "LI",
+        "BODY"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<li>",
+      "topo": "DIV",
+      "destino": "q0",
+      "empilha": [
+        "LI",
+        "DIV"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<li>",
+      "topo": "P",
+      "destino": "q0",
+      "empilha": [
+        "LI",
+        "P"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<li>",
+      "topo": "UL",
+      "destino": "q0",
+      "empilha": [
+        "LI",
+        "UL"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "<li>",
+      "topo": "LI",
+      "destino": "q0",
+      "empilha": [
+        "LI",
+        "LI"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "</html>",
+      "topo": "HTML",
+      "destino": "q0",
+      "empilha": []
+    },
+    {
+      "origem": "q0",
+      "le": "</body>",
+      "topo": "BODY",
+      "destino": "q0",
+      "empilha": []
+    },
+    {
+      "origem": "q0",
+      "le": "</div>",
+      "topo": "DIV",
+      "destino": "q0",
+      "empilha": []
+    },
+    {
+      "origem": "q0",
+      "le": "</p>",
+      "topo": "P",
+      "destino": "q0",
+      "empilha": []
+    },
+    {
+      "origem": "q0",
+      "le": "</ul>",
+      "topo": "UL",
+      "destino": "q0",
+      "empilha": []
+    },
+    {
+      "origem": "q0",
+      "le": "</li>",
+      "topo": "LI",
+      "destino": "q0",
+      "empilha": []
+    },
+    {
+      "origem": "q0",
+      "le": "#texto",
+      "topo": "Z0",
+      "destino": "q0",
+      "empilha": [
+        "Z0"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "#texto",
+      "topo": "HTML",
+      "destino": "q0",
+      "empilha": [
+        "HTML"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "#texto",
+      "topo": "BODY",
+      "destino": "q0",
+      "empilha": [
+        "BODY"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "#texto",
+      "topo": "DIV",
+      "destino": "q0",
+      "empilha": [
+        "DIV"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "#texto",
+      "topo": "P",
+      "destino": "q0",
+      "empilha": [
+        "P"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "#texto",
+      "topo": "UL",
+      "destino": "q0",
+      "empilha": [
+        "UL"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "#texto",
+      "topo": "LI",
+      "destino": "q0",
+      "empilha": [
+        "LI"
+      ]
+    },
+    {
+      "origem": "q0",
+      "le": "$",
+      "topo": "Z0",
+      "destino": "qf",
+      "empilha": [
+        "Z0"
+      ]
+    }
+  ]
+}
