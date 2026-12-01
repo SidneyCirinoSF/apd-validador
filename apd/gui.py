@@ -319,8 +319,11 @@ class JanelaAPD:
         self._janela_formal: "tk.Toplevel | None" = None
 
         raiz.title("Validador APD — Autômato com Pilha Determinístico")
-        raiz.geometry("1200x750")
-        raiz.minsize(1000, 640)
+        # Tamanho inicial limitado à tela (projetor 1280×720 tem menos de 750 px de altura).
+        largura = min(1200, raiz.winfo_screenwidth())
+        altura = min(750, raiz.winfo_screenheight() - 80)
+        raiz.geometry(f"{largura}x{altura}")
+        raiz.minsize(min(1000, largura), min(640, altura))
         raiz.configure(bg=CORES["painel"])
 
         self._preparar_estilo()
@@ -1086,6 +1089,19 @@ class JanelaAPD:
 # --------------------------------------------------------------------------- main
 
 
+def maximizar(raiz: "tk.Tk") -> None:
+    """Abre a janela maximizada, para caber inteira no projetor (Windows e macOS).
+
+    Fica fora de ``JanelaAPD`` para que os testes possam criar a janela escondida.
+    Onde o estado ``zoomed`` não existe (alguns gerenciadores do Linux), mantém o
+    tamanho inicial.
+    """
+    try:
+        raiz.state("zoomed")
+    except tk.TclError:
+        pass
+
+
 def main() -> int:
     """Abre a janela (``python -m apd --gui``). Devolve 0, ou 2 se não deu para abrir."""
     if tk is None:
@@ -1104,6 +1120,7 @@ def main() -> int:
         print(f"Não foi possível abrir a janela: {erro}", file=sys.stderr)
         return 2
     janela = JanelaAPD(raiz)
+    maximizar(raiz)
     if not janela.pronta:
         raiz.destroy()
         return 2

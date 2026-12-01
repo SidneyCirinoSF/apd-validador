@@ -336,11 +336,15 @@ python -m apd                                   # menu interativo
 python -m apd --gui                             # abre a interface gráfica
 python -m apd -a automatos/xml_tags.json -e "<div><p>oi</p></div>"
 python -m apd -a automatos/expressoes.json -f exemplos/expressoes/valida_01.txt
-python -m apd ... --passo                       # pausa a cada passo (Enter)
+python -m apd -a xml_tags -e "<div></div>"      # -a também aceita só o nome do autômato
+python -m apd ... --passo                       # pausa a cada passo (Enter avança, q para)
 python -m apd ... --atraso 0.4                  # animação automática
 python -m apd ... --definicao                   # mostra M = (...) e a tabela δ
 python -m apd ... --sem-cor                     # desliga cores ANSI
 ```
+
+Códigos de saída: 0 aceita; 1 rejeitada ou erro léxico; 2 erro de uso, arquivo inexistente
+ou `DefinicaoInvalidaError`.
 
 **GUI** (`apd/gui.py`): função `main()` abre a janela. Ela mostra a fita (com o cabeçote),
 a pilha desenhada crescendo e diminuindo, a tabela δ com a transição usada destacada,

@@ -63,5 +63,29 @@ class TestTrocaDeAutomato(unittest.TestCase):
         self.assertIn("REJEITADA", self.janela.status.cget("text"))
 
 
+
+@unittest.skipUnless(_TEM_TELA, "tkinter/tela indisponível")
+class TestTamanhoDaJanela(unittest.TestCase):
+    """A janela cabe na tela (projetor 1280×720) e pode ser maximizada."""
+
+    def setUp(self):
+        self.raiz = tk.Tk()
+        self.raiz.withdraw()
+        JanelaAPD(self.raiz)
+        self.raiz.update_idletasks()
+
+    def tearDown(self):
+        self.raiz.destroy()
+
+    def test_tamanho_inicial_cabe_na_tela(self):
+        largura, altura = (int(n) for n in self.raiz.geometry().split("+")[0].split("x"))
+        self.assertLessEqual(largura, self.raiz.winfo_screenwidth())
+        self.assertLessEqual(altura, self.raiz.winfo_screenheight())
+
+    def test_minimo_cabe_na_tela(self):
+        largura, altura = self.raiz.minsize()
+        self.assertLessEqual(largura, self.raiz.winfo_screenwidth())
+        self.assertLessEqual(altura, self.raiz.winfo_screenheight())
+
 if __name__ == "__main__":
     unittest.main()
