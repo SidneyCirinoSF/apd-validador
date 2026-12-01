@@ -575,8 +575,10 @@ class JanelaAPD:
             return
         _nome, _caminho, self.apd = self.automatos[indice]
         self.combo.current(indice)
-        self.limpar_execucao()
+        # A tabela δ é recriada antes de limpar a execução: o destaque antigo aponta
+        # para uma linha do autômato anterior, que pode nem existir no novo.
         self._preencher_tabela()
+        self.limpar_execucao()
         if self._janela_formal is not None:
             self._janela_formal.destroy()
             self._janela_formal = None
