@@ -16,6 +16,7 @@ venv/
 # Editores e IDEs
 .idea/
 .vscode/
+.claude/
 
 # Sistema operacional
 .DS_Store
