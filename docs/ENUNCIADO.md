@@ -93,7 +93,7 @@ Os nomes de arquivos e funções seguem o contrato de [ARQUITETURA.md](ARQUITETU
 | Executável via CLI ou tkinter | `apd/__main__.py` e `apd/cli.py` (`python -m apd`); `apd/gui.py` (`python -m apd --gui`) |
 | Código limpo e modularizado | Pacote `apd/` dividido por responsabilidade: `modelos.py`, `automato.py`, `carregador.py`, `tokenizador.py`, `diagnostico.py`, `cli.py`, `gui.py` |
 | Comentários explicando a lógica formal | Docstrings em toda função pública ligando o código à teoria, ex.: "Aplica δ(q, a, X) = (p, γ)" ([ARQUITETURA.md](ARQUITETURA.md) §3) |
-| Apresentação no Prezi com zoom | Apresentação montada no Prezi (link a ser adicionado ao README); roteiro da demonstração ao vivo |
+| Apresentação no Prezi com zoom | Apresentação montada no Prezi (link a ser adicionado ao README), com o guia em [APRESENTACAO.md](APRESENTACAO.md); roteiro da demonstração ao vivo em [ROTEIRO_DEMO.md](ROTEIRO_DEMO.md) |
 
 ### Desafio 4
 
@@ -115,4 +115,4 @@ Os nomes de arquivos e funções seguem o contrato de [ARQUITETURA.md](ARQUITETU
 | Corretude Formal | 35% | O APD usa **uma única pilha** e segue M = (Q, Σ, Γ, δ, q0, Z0, F) à risca; δ fica nos JSON, não espalhada em `if`s; aceitação por estado final; o diagnóstico se baseia somente em δ; o determinismo é verificado ao carregar ([DEFINICAO_FORMAL.md](DEFINICAO_FORMAL.md), `apd/automato.py`) |
 | Qualidade do Código | 25% | Módulos pequenos com contratos fixos ([ARQUITETURA.md](ARQUITETURA.md)); docstrings ligadas à teoria; testes com `unittest` em `tests/` (`python -m unittest discover -s tests -v`) |
 | Interface e Usabilidade | 15% | CLI com menu interativo para testar novas entradas, exibição passo a passo, tabela δ (`--definicao`) e cores; GUI com fita, pilha, tabela δ com a transição usada destacada e log de passos; entradas prontas em `exemplos/` |
-| Apresentação no Prezi | 25% | Narrativa não linear: definição formal → diagrama de estados → zoom na pilha durante a leitura da fita → demonstração ao vivo (Joalison monta o Prezi; Wagner prepara o roteiro da demonstração) |
+| Apresentação no Prezi | 25% | Narrativa não linear: definição formal → diagrama de estados → zoom na pilha durante a leitura da fita → demonstração ao vivo (Sidney monta o Prezi, #10, e o roteiro da demonstração, #9; cada integrante apresenta a parte que fez) |

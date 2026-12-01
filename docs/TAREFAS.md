@@ -33,12 +33,12 @@ especificação, testes e como entregar) estão **na própria issue**; este arqu
 |---|---|---|---|---|
 | #1 | [Núcleo] Contratos de dados (`apd/modelos.py`) | Sidney (@SidneyCirinoSF) | ✅ concluída | nada |
 | #2 | [Núcleo] Classe APD e carregador (`apd/automato.py`, `apd/carregador.py`) | Sidney (@SidneyCirinoSF) | ✅ concluída | #1 |
-| #3 | [Autômatos] Gerador e definições JSON dos dois APDs | Joalison (@Joalison7) | qua 25/11 | nada |
-| #4 | [Tokenizador] Texto para fita de tokens (`apd/tokenizador.py`) | Wagner Daniel (@WagnerDaniell) | qua 25/11 | #1 |
-| #5 | [Núcleo] Diagnóstico das rejeições (`apd/diagnostico.py`), removendo o diagnóstico provisório do `automato.py` no mesmo PR | Sidney (@SidneyCirinoSF) | sex 27/11 | #1, #2 (interface do APD) |
-| #6 | [Interface] CLI com menu e passo a passo (`apd/cli.py`, `apd/__main__.py`) | Sidney (@SidneyCirinoSF) | sáb 28/11 | #1, #2, #4 (#5 para as mensagens) |
-| #7 | [Testes] Exemplos de entrada e resultados esperados (`exemplos/`) | Pedro Valença (@PedroValencav2) | dom 29/11 | #3, #4 (para conferir os resultados) |
-| #8 | [Interface] GUI tkinter com fita, pilha e tabela δ (`apd/gui.py`) | Fabrício (@Cibr0) | dom 29/11 | #1, #2, #4 |
+| #3 | [Autômatos] Gerador e definições JSON dos dois APDs | Joalison (@Joalison7) | ✅ concluída | nada |
+| #4 | [Tokenizador] Texto para fita de tokens (`apd/tokenizador.py`) | Wagner Daniel (@WagnerDaniell) | ✅ concluída | #1 |
+| #5 | [Núcleo] Diagnóstico das rejeições (`apd/diagnostico.py`), removendo o diagnóstico provisório do `automato.py` no mesmo PR | Sidney (@SidneyCirinoSF) | ✅ concluída | #1, #2 (interface do APD) |
+| #6 | [Interface] CLI com menu e passo a passo (`apd/cli.py`, `apd/__main__.py`) | Sidney (@SidneyCirinoSF) | ✅ concluída | #1, #2, #4 (#5 para as mensagens) |
+| #7 | [Testes] Exemplos de entrada e resultados esperados (`exemplos/`) | Pedro Valença (@PedroValencav2) | ✅ concluída | #3, #4 (para conferir os resultados) |
+| #8 | [Interface] GUI tkinter com fita, pilha e tabela δ (`apd/gui.py`) | Fabrício (@Cibr0) | ✅ concluída | #1, #2, #4 |
 | #9 | [Documentação] Roteiro da demonstração ao vivo (`docs/ROTEIRO_DEMO.md`) | Sidney (@SidneyCirinoSF) | seg 30/11 | #6, #7, #8 |
 | #10 | [Apresentação] Prezi e `docs/APRESENTACAO.md` | Sidney (@SidneyCirinoSF); cada colega só apresenta a parte que fez | ter 01/12 | nada para começar; conteúdo de #3, #4, #6, #8, #9 |
 | #11 | [Integração] Teste ponta a ponta (`tests/test_integracao.py`), revisão final, README e release v1.0 | Sidney (@SidneyCirinoSF) | qua 02/12 | #1 a #10 (o teste usa os exemplos do #7) |
@@ -55,12 +55,12 @@ o contrato do ARQUITETURA.md e dados montados à mão. Cada issue explica como.
 graph LR
     I1["#1 Contratos<br/>Sidney · concluída"]
     I2["#2 Núcleo APD<br/>Sidney · concluída"]
-    I3["#3 Gerador e JSON<br/>Joalison · 25/11"]
-    I4["#4 Tokenizador<br/>Wagner · 25/11"]
-    I5["#5 Diagnóstico<br/>Sidney · 27/11"]
-    I6["#6 CLI<br/>Sidney · 28/11"]
-    I7["#7 Exemplos<br/>Pedro · 29/11"]
-    I8["#8 GUI<br/>Fabrício · 29/11"]
+    I3["#3 Gerador e JSON<br/>Joalison · concluída"]
+    I4["#4 Tokenizador<br/>Wagner · concluída"]
+    I5["#5 Diagnóstico<br/>Sidney · concluída"]
+    I6["#6 CLI<br/>Sidney · concluída"]
+    I7["#7 Exemplos<br/>Pedro · concluída"]
+    I8["#8 GUI<br/>Fabrício · concluída"]
     I9["#9 Roteiro da demo<br/>Sidney · 30/11"]
     I10["#10 Prezi<br/>Sidney · 01/12"]
     I11["#11 Integração e v1.0<br/>Sidney · 02/12"]
@@ -89,7 +89,7 @@ graph LR
     I7 -->|exemplos para test_integracao.py| I11
 
     classDef concluida fill:#d6f5d6,stroke:#080,color:#000
-    class I1,I2 concluida
+    class I1,I2,I3,I4,I5,I6,I7,I8 concluida
 ```
 
 Caminho crítico: **#5 → #6 → #9 → #10 → #11**, todo com o Sidney. O #4 (tokenizador) alimenta
@@ -119,11 +119,11 @@ deles atrasa o grupo todo.
 
 | Integrante | Issues | Arquivos próprios (commits garantidos) | Seção no Prezi |
 |---|---|---|---|
-| **Sidney** (@SidneyCirinoSF), líder | #1 ✅, #2 ✅, #5, #6, #9, #10, #11 | `apd/__init__.py`, `apd/modelos.py`, `apd/automato.py`, `apd/carregador.py`, `apd/diagnostico.py`, `apd/cli.py`, `apd/__main__.py`, `tests/test_modelos.py`, `tests/test_automato.py`, `tests/test_carregador.py`, `tests/test_diagnostico.py`, `tests/test_cli.py`, `tests/test_integracao.py`, `docs/ROTEIRO_DEMO.md`, `docs/APRESENTACAO.md`, `README.md` | 1. Abertura e por que um AFD não basta; 4. Núcleo e diagnóstico das rejeições; 5. Zoom na pilha; 6. Demonstração ao vivo na CLI; 7. Conclusão e limitações; montagem do Prezi |
-| **Joalison** (@Joalison7) | #3 | `ferramentas/gerar_automatos.py`, `automatos/xml_tags.json`, `automatos/expressoes.json`, `tests/test_automatos_json.py` | 2. Definição formal e diagrama |
-| **Wagner Daniel** (@WagnerDaniell) | #4 | `apd/tokenizador.py`, `tests/test_tokenizador.py` | 3. Do texto à fita (tokenização) |
-| **Pedro Valença** (@PedroValencav2) | #7 | `exemplos/` | 6. Demonstração ao vivo: casos de erro |
-| **Fabrício** (@Cibr0) | #8 | `apd/gui.py`, `tests/test_gui_navegacao.py` | 6. Demonstração ao vivo na GUI |
+| **Sidney** (@SidneyCirinoSF), líder | #1 ✅, #2 ✅, #5 ✅, #6 ✅, #9, #10, #11 | `apd/__init__.py`, `apd/modelos.py`, `apd/automato.py`, `apd/carregador.py`, `apd/diagnostico.py`, `apd/cli.py`, `apd/__main__.py`, `tests/test_modelos.py`, `tests/test_automato.py`, `tests/test_carregador.py`, `tests/test_diagnostico.py`, `tests/test_cli.py`, `tests/test_gui_janela.py`, `tests/test_integracao.py`, `docs/ROTEIRO_DEMO.md`, `docs/APRESENTACAO.md`, `docs/imagens/`, `README.md` | 1. Abertura e por que um AFD não basta; 4. Núcleo e diagnóstico das rejeições; 5. Zoom na pilha; 6. Demonstração ao vivo na CLI; 7. Conclusão e limitações; montagem do Prezi |
+| **Joalison** (@Joalison7) | #3 ✅ | `ferramentas/gerar_automatos.py`, `automatos/xml_tags.json`, `automatos/expressoes.json`, `tests/test_automatos_json.py` | 2. Definição formal e diagrama |
+| **Wagner Daniel** (@WagnerDaniell) | #4 ✅ | `apd/tokenizador.py`, `tests/test_tokenizador.py` | 3. Do texto à fita (tokenização) |
+| **Pedro Valença** (@PedroValencav2) | #7 ✅ | `exemplos/` | 6. Demonstração ao vivo: casos de erro |
+| **Fabrício** (@Cibr0) | #8 ✅ | `apd/gui.py`, `tests/test_gui_navegacao.py` | 6. Demonstração ao vivo na GUI |
 
 O Prezi e o `docs/APRESENTACAO.md` ficam com o Sidney (#10); cada colega só apresenta a parte
 que fez.
