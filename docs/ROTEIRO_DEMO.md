@@ -397,6 +397,108 @@ Ensaio real: ___
 
 Se o tempo estourar, pular os passos 3, 8 e 10 (economiza cerca de 1 min 15 s).
 
+## 3. Entradas "surpresa" (o professor pode pedir)
+
+Todas foram executadas na `main` e o resultado abaixo é a saída real. As 17 foram
+conferidas no Windows PowerShell 5.1 e no cmd com os comandos listados logo depois da
+tabela (exceções nas observações sobre aspas). Na dúvida sobre aspas, digitar pelo menu:
+`python -m apd`, opção 2 (o menu lê a linha inteira, sem nenhum problema de aspas).
+
+| # | Entrada | Autômato | Resultado conferido | Onde trava e por quê |
+|---|---|---|---|---|
+| 1 | (vazia) | qualquer | ACEITA | a fita é só `$` e δ(q0, `$`, Z0) = (qf, Z0): ε pertence à linguagem |
+| 2 | `<div><p></div></p>` | xml | REJEITADA: fechamento incompatível, `'</div>'` (linha 1, coluna 9), esperado `'</p>'` | cruzamento: lê `</div>` com P no topo |
+| 3 | `<ul><li>a</li><li>b</li></ul>` | xml | ACEITA | irmãos: empilha e desempilha LI duas vezes |
+| 4 | `<DIV CLASS="x">oi</div>` | xml | ACEITA (fita `<div> #texto </div> $`) | maiúsculas e atributos são normalizados pelo tokenizador |
+| 5 | `<!-- <p> --><div></div>` | xml | ACEITA (fita `<div> </div> $`) | o comentário é descartado antes de virar fita |
+| 6 | `</p>` | xml | REJEITADA: fechamento sem abertura, `'</p>'` (linha 1, coluna 1) | lê `</p>` com Z0 no topo |
+| 7 | `<p><p><p>` | xml | REJEITADA: pilha não vazia, 3 símbolos pendentes | trava no `$` com P no topo |
+| 8 | `<li><html></html></li>` | xml | ACEITA | **limitação**: o APD verifica só o balanceamento, não as regras de HTML |
+| 9 | `<br/>` | xml | REJEITADA: símbolo fora do alfabeto, `'<br/>'` (linha 1, coluna 1) | auto-fechada não está no subconjunto, então ∉ Σ |
+| 10 | `2*(3+[4-1])` | expressões | ACEITA (fita `x ( x [ x ] ) $`) | operandos viram `x`; os delimitadores fecham na ordem certa |
+| 11 | `((a)` | expressões | REJEITADA: pilha não vazia, 1 símbolo pendente, `'('` aberto na coluna 1 | trava no `$` com PAR no topo |
+| 12 | `)(` | expressões | REJEITADA: fechamento sem abertura, `')'` (linha 1, coluna 1) | lê `)` com Z0 no topo |
+| 13 | `{[}]` | expressões | REJEITADA: fechamento incompatível, `'}'` (linha 1, coluna 3), esperado `']'` | lê `}` com COL no topo |
+| 14 | `<div` | xml | ERRO LÉXICO: linha 1, coluna 1, `'<' sem '>' correspondente` | o texto nem vira fita; o APD não começa |
+| 15 | `<span>oi</span>` | xml | REJEITADA: símbolo fora do alfabeto, `'<span>'` (linha 1, coluna 1) | `span` ∉ T, então `<span>` ∉ Σ |
+| 16 | `(+)` | expressões | ACEITA (fita `( x ) $`) | **limitação**: só o balanceamento é verificado, não a aritmética |
+| 17 | `Olá` | xml | ACEITA (fita `#texto $`) | texto fora de tags é permitido (δ(q0, `#texto`, Z0) = (q0, Z0)) |
+
+Comandos (funcionam iguais no PowerShell e no cmd, salvo as observações):
+
+```text
+python -m apd -a xml_tags -e ""
+python -m apd -a xml_tags -e "<div><p></div></p>"
+python -m apd -a xml_tags -e "<ul><li>a</li><li>b</li></ul>"
+python -m apd -a xml_tags -e "<DIV CLASS='x'>oi</div>"
+python -m apd -a xml_tags -e "<!-- <p> --><div></div>"
+python -m apd -a xml_tags -e "</p>"
+python -m apd -a xml_tags -e "<p><p><p>"
+python -m apd -a xml_tags -e "<li><html></html></li>"
+python -m apd -a xml_tags -e "<br/>"
+python -m apd -a expressoes -e "2*(3+[4-1])"
+python -m apd -a expressoes -e "((a)"
+python -m apd -a expressoes -e ")("
+python -m apd -a expressoes -e "{[}]"
+python -m apd -a xml_tags -e "<div"
+python -m apd -a xml_tags -e "<span>oi</span>"
+python -m apd -a expressoes -e "(+)"
+python -m apd -a xml_tags -e "Olá"
+```
+
+Observações sobre aspas:
+
+- **Entrada vazia (1):** `-e ""` funciona no cmd, mas o **Windows PowerShell 5.1 descarta o
+  `""`** e o programa responde `erro: argument -e/--entrada: expected one argument`. No
+  PowerShell, usar o menu: `python -m apd`, opção 2 e **Enter** sozinho.
+- **Atributo com aspas (4):** no comando acima o valor está entre aspas **simples**
+  (`CLASS='x'`), que o tokenizador também aceita e que passa igual nos dois shells. Se o
+  professor quiser exatamente `<DIV CLASS="x">oi</div>`, **digitar pelo menu** (opção 2):
+  conferido, dá ACEITA com a fita `<div> #texto </div> $`. Pela linha de comando também
+  funciona, mas com aspas diferentes em cada shell: no cmd
+  `-e "<DIV CLASS=\"x\">oi</div>"`; no PowerShell `-e '<DIV CLASS="x">oi</div>'`.
+- `<`, `>`, `*`, `(`, `)`, `{`, `}` e `!` dentro de aspas duplas não causam problema nem no
+  PowerShell nem no cmd (conferido). Não usar `$` dentro de aspas duplas no PowerShell.
+
+## 4. Perguntas prováveis do professor
+
+| # | Pergunta | Quem responde | Resposta curta |
+|---|---|---|---|
+| 1 | Por que não um AFD? | Sidney | O aninhamento não tem profundidade limitada e um AFD tem um número finito de estados. Pelo Lema do Bombeamento, { `(`ⁿ `)`ⁿ } não é regular; como L_expr ∩ `(`\* `)`\* dá exatamente essa linguagem, L_expr também não é regular (DEFINICAO_FORMAL.md §2). A pilha guarda as aberturas pendentes. |
+| 2 | O que é determinístico aqui? | Sidney | Para cada (q, a, X) existe no máximo uma transição, e não há nenhuma ε-transição. Em qualquer configuração há no máximo um movimento possível. `APD.validar()` confere isso ao carregar o JSON e recusa uma definição que viole as condições. |
+| 3 | Por que o `$`? | Wagner | Para aceitar sem ε. Uma ε-transição δ(q0, ε, Z0) conviveria com δ(q0, `<div>`, Z0) e quebraria o determinismo. Com o `$` no fim da fita, a aceitação δ(q0, `$`, Z0) = (qf, Z0) só acontece quando a entrada acabou **e** a pilha só tem Z0; se o topo não for Z0, o erro é exatamente "pilha não vazia". |
+| 4 | De onde vem o 56? | Joalison | 6 tags × 7 símbolos de pilha = 42 aberturas (abre com qualquer topo), + 6 fechamentos (um por tag, só com o próprio topo), + 7 de texto (um por topo), + 1 de aceitação = 56. Nas expressões: 3 × 4 + 3 + 4 + 1 = 20. |
+| 5 | Por que só 2 estados? | Joalison | Quem "lembra" o que está aberto é a pilha, não os estados. q0 processa a fita inteira; qf só é alcançado ao ler `$` com Z0 no topo. |
+| 6 | Qual a diferença entre erro léxico e rejeição? | Wagner | Erro léxico: o texto nem vira fita (ex.: `<div` sem `>` ou `<d!v>`); o tokenizador, que é regular, para antes do APD. Rejeição: o texto vira fita e o APD trava (ex.: `<table>` vira token, mas ∉ Σ). |
+| 7 | Como a mensagem de erro é gerada? | Sidney | Quando o APD trava, `diagnosticar` olha só δ e a configuração, sem regra especial de XML: símbolo ∉ Σ; `$` com topo ≠ Z0 (pilha não vazia); existe transição que desempilha com esse símbolo para outro topo (incompatível, ou sem abertura se o topo é Z0). O "esperado" é o símbolo que desempilharia o topo atual. |
+| 8 | Por que esse exemplo dá esse erro? | Pedro | Dizer em que símbolo o APD trava e qual (estado, topo) não tem transição. Ex.: no passo 4, em q0 lendo `</div>` com P no topo; não existe δ(q0, `</div>`, P). Alguns tipos de falha (SEM_TRANSICAO, ESTADO_NAO_FINAL, LIMITE_DE_PASSOS) não têm exemplo porque nenhum texto os produz com nossos autômatos (`exemplos/README.md`, "Tipos sem exemplo"). |
+| 9 | A GUI calcula a pilha? | Fabrício | Não. A GUI chama o mesmo `APD.executar` e só navega nos passos já calculados (`NavegadorPassos`). Não existe uma segunda pilha na interface; voltar um passo é só mostrar a configuração anterior. |
+| 10 | Aceitação por estado final ou por pilha vazia? | Sidney | Por estado final: aceita se a fita foi consumida e o estado está em F = {qf}. Z0 nunca é desempilhado; como só se chega a qf lendo `$` com Z0 no topo, aceitar por estado final aqui equivale a terminar com a pilha "vazia". |
+
+Se a pergunta for sobre a limitação (ex.: "`<li>` fora de `<ul>` é aceito?"): sim, o APD
+reconhece só o balanceamento (uma linguagem livre de contexto do tipo Dyck). Regras como
+"`<li>` só dentro de `<ul>`" não estão em δ; dariam para colocar com mais símbolos de pilha
+e menos transições de abertura (DEFINICAO_FORMAL.md §4.7). Quem responde: Sidney.
+
+## 5. Plano B
+
+| Problema | O que fazer |
+|---|---|
+| GUI não abre ou tkinter dá erro | Seguir só pela CLI: `--passo` mostra a mesma pilha passo a passo. Para o passo 9, usar `python -m apd -a xml_tags -f exemplos/xml/valido_01.xml --atraso 0.3` (21 passos, cerca de 6 s, ACEITA). |
+| GUI abre atrás do Prezi ou não cabe na tela | Alt+Tab até a janela; maximizar com Win+↑. |
+| Notebook principal falha | Notebook reserva, já com o repositório clonado e os testes passando: `<a definir no ensaio>`. Se não houver, clonar do pendrive. |
+| Projetor não reconhece ou resolução ruim | Win+P → Duplicar; baixar para 1280×720; aumentar a fonte do terminal (Ctrl + roda do mouse ou Ctrl+= no Windows Terminal). |
+| Sem internet | Prezi offline ou PDF no pendrive; o programa não precisa de internet. |
+| Acentos, δ ou bordas da pilha quebrados | Usar o Windows Terminal em vez do console antigo; `chcp 65001` antes de rodar. Se as cores aparecerem como códigos `[32m`, acrescentar `--sem-cor`. |
+| `python` não é reconhecido | Usar `py` no lugar de `python` (ex.: `py -m apd --gui`). |
+| Comando digitado errado | Todos os comandos estão neste roteiro para copiar e colar (seções 2 e 3). Se der erro de uso, o programa mostra `uso: python -m apd ...` e nada quebra: é só repetir. |
+| Entrada com aspas não funciona no shell | Digitar pelo menu: `python -m apd`, opção 2. |
+| `-e ""` (entrada vazia) dá "expected one argument" | É o Windows PowerShell 5.1 descartando o `""`. Usar o menu (opção 2 e Enter sozinho) ou o cmd. |
+| Rodando no Git Bash, `</p>` vira `<C:/Program Files/Git/p>` | O Git Bash converte argumentos que parecem caminhos. Não usar o Git Bash na demo; usar PowerShell ou cmd. |
+| `--passo` parado esperando Enter | Enter avança; `q` pula direto para o resultado; Ctrl+C sai sem erro ("Interrompido."). |
+| Algo estranho no código | `git checkout v1.0` volta para a versão testada (depois que a tag for criada no #11) e rodar de novo os testes. |
+| Tempo estourando | Pular os passos 3, 8 e 10. |
+
 ## 6. Divisão de papéis na hora
 
 | Papel | Pessoa | Quando |
