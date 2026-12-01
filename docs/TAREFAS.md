@@ -40,7 +40,7 @@ especificação, testes e como entregar) estão **na própria issue**; este arqu
 | #7 | [Testes] Exemplos de entrada e resultados esperados (`exemplos/`) | Pedro Valença (@PedroValencav2) | ✅ concluída | #3, #4 (para conferir os resultados) |
 | #8 | [Interface] GUI tkinter com fita, pilha e tabela δ (`apd/gui.py`) | Fabrício (@Cibr0) | ✅ concluída | #1, #2, #4 |
 | #9 | [Documentação] Roteiro da demonstração ao vivo (`docs/ROTEIRO_DEMO.md`) | Sidney (@SidneyCirinoSF) | seg 30/11 | #6, #7, #8 |
-| #10 | [Apresentação] Prezi e `docs/APRESENTACAO.md` | Sidney (@SidneyCirinoSF); cada colega só apresenta a parte que fez | ter 01/12 | nada para começar; conteúdo de #3, #4, #6, #8, #9 |
+| #10 | [Apresentação] Prezi e `docs/APRESENTACAO.md` | Sidney (@SidneyCirinoSF), que também apresenta sozinho (até 5 min) | ter 01/12 | nada para começar; conteúdo de #3, #4, #6, #8, #9 |
 | #11 | [Integração] Teste ponta a ponta (`tests/test_integracao.py`), revisão final, README e release v1.0 | Sidney (@SidneyCirinoSF) | qua 02/12 | #1 a #10 (o teste usa os exemplos do #7) |
 
 O #7 entrega só os arquivos de entrada e os resultados esperados, **sem** teste de integração:
@@ -117,16 +117,16 @@ deles atrasa o grupo todo.
 
 ## Quem faz o quê
 
-| Integrante | Issues | Arquivos próprios (commits garantidos) | Seção no Prezi |
+| Integrante | Issues | Arquivos próprios (commits garantidos) | Parte na apresentação |
 |---|---|---|---|
-| **Sidney** (@SidneyCirinoSF), líder | #1 ✅, #2 ✅, #5 ✅, #6 ✅, #9, #10, #11 | `apd/__init__.py`, `apd/modelos.py`, `apd/automato.py`, `apd/carregador.py`, `apd/diagnostico.py`, `apd/cli.py`, `apd/__main__.py`, `tests/test_modelos.py`, `tests/test_automato.py`, `tests/test_carregador.py`, `tests/test_diagnostico.py`, `tests/test_cli.py`, `tests/test_gui_janela.py`, `tests/test_integracao.py`, `docs/ROTEIRO_DEMO.md`, `docs/APRESENTACAO.md`, `docs/imagens/`, `README.md` | 1. Abertura e por que um AFD não basta; 4. Núcleo e diagnóstico das rejeições; 5. Zoom na pilha; 6. Demonstração ao vivo na CLI; 7. Conclusão e limitações; montagem do Prezi |
-| **Joalison** (@Joalison7) | #3 ✅ | `ferramentas/gerar_automatos.py`, `automatos/xml_tags.json`, `automatos/expressoes.json`, `tests/test_automatos_json.py` | 2. Definição formal e diagrama |
-| **Wagner Daniel** (@WagnerDaniell) | #4 ✅ | `apd/tokenizador.py`, `tests/test_tokenizador.py` | 3. Do texto à fita (tokenização) |
-| **Pedro Valença** (@PedroValencav2) | #7 ✅ | `exemplos/` | 6. Demonstração ao vivo: casos de erro |
-| **Fabrício** (@Cibr0) | #8 ✅ | `apd/gui.py`, `tests/test_gui_navegacao.py` | 6. Demonstração ao vivo na GUI |
+| **Sidney** (@SidneyCirinoSF), líder | #1 ✅, #2 ✅, #5 ✅, #6 ✅, #9, #10, #11 | `apd/__init__.py`, `apd/modelos.py`, `apd/automato.py`, `apd/carregador.py`, `apd/diagnostico.py`, `apd/cli.py`, `apd/__main__.py`, `tests/test_modelos.py`, `tests/test_automato.py`, `tests/test_carregador.py`, `tests/test_diagnostico.py`, `tests/test_cli.py`, `tests/test_gui_janela.py`, `tests/test_integracao.py`, `docs/ROTEIRO_DEMO.md`, `docs/APRESENTACAO.md`, `docs/imagens/`, `README.md` | Todas as 5 seções: 1. O problema e por que um AFD não basta; 2. Definição formal e diagrama; 3. Zoom na pilha; 4. Demonstração ao vivo (CLI e GUI); 5. Conclusão; montagem do Prezi |
+| **Joalison** (@Joalison7) | #3 ✅ | `ferramentas/gerar_automatos.py`, `automatos/xml_tags.json`, `automatos/expressoes.json`, `tests/test_automatos_json.py` | — (não apresenta) |
+| **Wagner Daniel** (@WagnerDaniell) | #4 ✅ | `apd/tokenizador.py`, `tests/test_tokenizador.py` | — (não apresenta) |
+| **Pedro Valença** (@PedroValencav2) | #7 ✅ | `exemplos/` | — (não apresenta) |
+| **Fabrício** (@Cibr0) | #8 ✅ | `apd/gui.py`, `tests/test_gui_navegacao.py` | — (não apresenta) |
 
-O Prezi e o `docs/APRESENTACAO.md` ficam com o Sidney (#10); cada colega só apresenta a parte
-que fez.
+O Prezi e o `docs/APRESENTACAO.md` ficam com o Sidney (#10). Só o Sidney apresenta: ele fala,
+conduz a demonstração ao vivo e passa o Prezi, tudo em até 5 min.
 
 Revisão e merge dos PRs: **Sidney**. Os PRs do Sidney são revisados por outro integrante.
 
