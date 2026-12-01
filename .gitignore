@@ -24,3 +24,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Documentação interna (mantida só localmente)
+docs/*.md

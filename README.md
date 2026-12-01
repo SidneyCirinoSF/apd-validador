@@ -30,8 +30,8 @@ topo da pilha*, *fechamento sem abertura correspondente*, *pilha não vazia ao f
 entrada* e *símbolo fora do alfabeto*, sempre com linha e coluna do símbolo. Um texto que
 nem chega a virar fita (por exemplo, `<div` sem `>`) é apontado como *erro léxico*.
 
-A definição formal completa (estados, alfabetos e a função de transição δ) está em
-[docs/DEFINICAO_FORMAL.md](docs/DEFINICAO_FORMAL.md).
+A definição formal completa (estados, alfabetos e a função de transição δ) está nos JSON da
+pasta `automatos/` e é exibida com `python -m apd -a xml_tags --definicao`.
 
 ## Requisitos
 
@@ -135,7 +135,7 @@ A linha `-` mostra a configuração em que o APD **trava**: δ(q0, `</div>`, P) 
 definida. O diagnóstico usa a própria δ para dizer qual fechamento era esperado.
 
 O símbolo `$` é o marcador de fim de entrada que o tokenizador acrescenta ao final da
-fita; o porquê dele está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md) §4.
+fita; com ele, a aceitação não precisa de ε-transição e o APD continua determinístico.
 
 ### Passo a passo
 
@@ -200,26 +200,8 @@ apd-validador/
 ├── ferramentas/    gerador dos arquivos JSON
 ├── exemplos/       entradas válidas e inválidas para testar e demonstrar
 ├── tests/          testes com unittest
-└── docs/           documentação do projeto (e os prints em docs/imagens/)
+└── docs/imagens/   prints da CLI e da GUI usados neste README
 ```
-
-A descrição de cada módulo e de quem é responsável por ele está em
-[docs/ARQUITETURA.md](docs/ARQUITETURA.md) §2.
-
-## Mapa da documentação
-
-| Documento | Para que serve |
-|---|---|
-| [docs/ENUNCIADO.md](docs/ENUNCIADO.md) | Resumo do enunciado da AV2, critérios de avaliação e onde cada requisito é atendido |
-| [docs/DEFINICAO_FORMAL.md](docs/DEFINICAO_FORMAL.md) | Definição formal M = (Q, Σ, Γ, δ, q0, Z0, F) dos dois autômatos |
-| [docs/ARQUITETURA.md](docs/ARQUITETURA.md) | Contrato técnico entre os módulos: nomes, assinaturas e convenções |
-| [exemplos/README.md](exemplos/README.md) | Entradas de exemplo e o resultado esperado de cada uma |
-| [docs/ROTEIRO_DEMO.md](docs/ROTEIRO_DEMO.md) | Roteiro da demonstração ao vivo (CLI e GUI) |
-| [docs/APRESENTACAO.md](docs/APRESENTACAO.md) | Roteiro da apresentação no Prezi |
-| [docs/CONTRIBUINDO.md](docs/CONTRIBUINDO.md) | Guia de Git e GitHub da equipe: branch, commit, pull request e Kanban |
-| [docs/TAREFAS.md](docs/TAREFAS.md) | Divisão das tarefas e ordem de execução |
-
-Quadro Kanban: aba Projects do repositório.
 
 ## Equipe
 
